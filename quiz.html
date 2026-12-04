@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz da escolha | Priscila Cabau Borges, Psicóloga</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root { --fundo:#FBF6EA; --escura:#3A3433; --mel:#C99A2E; --coral:#C95F63; --apoio:#F3E6C4; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; justify-content:center; background:var(--fundo); color:var(--escura); font-family:Inter, Arial, sans-serif; }
+  .pagina { width:100%; max-width:640px; min-height:100vh; padding:40px 24px 32px; display:flex; flex-direction:column; }
+  .traco { width:56px; height:4px; border-radius:2px; background:var(--mel); }
+  main { flex:1; padding:40px 0; }
+  .passo { margin:0 0 16px; font-size:15px; }
+  h1 { margin:0 0 32px; font-family:Fraunces, Georgia, serif; font-weight:600; font-size:clamp(28px, 7vw, 40px); line-height:1.2; outline:none; }
+  h1 em { color:var(--coral); }
+  .opcao { display:block; width:100%; margin:0 0 12px; padding:18px 20px; text-align:left; font:inherit; font-size:17px; line-height:1.4; color:inherit; background:transparent; border:2px solid var(--apoio); border-radius:12px; cursor:pointer; }
+  .opcao:hover, .opcao[aria-pressed="true"] { background:var(--apoio); }
+  .opcao:focus-visible, .voltar:focus-visible { outline:3px solid var(--escura); outline-offset:2px; }
+  .voltar { margin-top:12px; padding:8px 0; font:inherit; font-size:15px; color:inherit; background:none; border:0; text-decoration:underline; cursor:pointer; }
+  .texto { font-size:17px; line-height:1.6; }
+  .aviso { font-size:14px; line-height:1.5; }
+  section { margin:32px 0 16px; padding-top:32px; border-top:1px solid var(--apoio); }
+  h2 { margin:0; font-family:Fraunces, Georgia, serif; font-weight:600; font-size:26px; line-height:1.3; }
+  .campo { display:block; margin-bottom:16px; }
+  .campo input { display:block; width:100%; margin-top:6px; padding:14px; font:inherit; font-size:16px; color:inherit; background:#fff; border:2px solid var(--apoio); border-radius:12px; }
+  fieldset { margin:0 0 16px; padding:0; border:0; }
+  fieldset label { display:inline-block; margin:8px 24px 0 0; }
+  .concordo { display:flex; gap:10px; align-items:flex-start; margin-bottom:20px; line-height:1.4; }
+  input[type=radio], input[type=checkbox] { width:18px; height:18px; accent-color:var(--escura); }
+  .menor { padding:14px; background:var(--apoio); border-radius:12px; line-height:1.5; }
+  .enviar { width:100%; padding:16px; font:inherit; font-weight:600; color:var(--fundo); background:var(--escura); border:0; border-radius:12px; cursor:pointer; }
+  input:focus-visible, .enviar:focus-visible { outline:3px solid var(--escura); outline-offset:2px; }
+  footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; border-top:1px solid var(--apoio); padding-top:24px; font-size:14px; }
+  footer img { width:220px; max-width:100%; height:auto; }
+  footer p { margin:0; font-weight:500; }
+  .registro { width:100%; font-weight:400; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <div class="traco" aria-hidden="true"></div>
+  <main id="quiz"><noscript>Para responder o quiz, ative o JavaScript do navegador.</noscript></main>
+  <footer>
+    <img src="logo-claro.svg" alt="Priscila Cabau Borges, Psicóloga">
+    <p>@psi.priscilacabauborges</p>
+    <p class="registro">Priscila Cabau Borges · Psicóloga · CRP 10/3697</p>
+  </footer>
+</div>
+<template id="convite">
+  <section>
+    <h2>Quer pensar nisso com acompanhamento?</h2>
+    <p class="texto">Faço orientação profissional para a primeira escolha, individual ou em grupo. Deixe seu contato e eu explico como funciona.</p>
+    <form>
+      <label class="campo">Primeiro nome
+        <input name="nome" autocomplete="given-name" maxlength="40" required>
+      </label>
+      <label class="campo">WhatsApp (com DDD) ou e-mail
+        <input name="contato" maxlength="100" required>
+      </label>
+      <fieldset>
+        <legend>Sua idade</legend>
+        <label><input type="radio" name="idade" value="menos de 18" required> Menos de 18</label>
+        <label><input type="radio" name="idade" value="18 ou mais"> 18 ou mais</label>
+      </fieldset>
+      <p class="menor" role="status" hidden>Conte a um responsável. Para começar a orientação, vamos precisar da autorização dele.</p>
+      <p class="aviso">Tem menos de 12 anos? Peça a um responsável para falar comigo.</p>
+      <label class="concordo"><input type="checkbox" name="concordo" required> <span>Li o <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">aviso de privacidade</a> e concordo em receber contato.</span></label>
+      <input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <button class="enviar">Enviar meu contato</button>
+      <p class="status" role="status"></p>
+    </form>
+  </section>
+</template>
+<script>
+// A palavra entre *asteriscos* aparece em destaque.
+const perguntas = [
+  { titulo: "Quando perguntam o que você vai *prestar*, o que acontece?",
+    opcoes: ["Não sei o que responder.", "Cito duas ou três opções.", "Digo um curso, mas quero ter certeza."] },
+  { titulo: "O que você sabe sobre *você* que ajuda na escolha?",
+    opcoes: ["Pouca coisa. Nunca parei para pensar.", "Sei do que gosto, mas não ligo isso a uma profissão.", "Sei meus interesses e o que faço bem."] },
+  { titulo: "O que você sabe sobre os cursos e *profissões*?",
+    opcoes: ["Quase nada além dos nomes.", "O que vejo na internet ou ouço de conhecidos.", "Já pesquisei o curso e o dia a dia da profissão."] },
+  { titulo: "O que mais *pesa* para você agora?",
+    opcoes: ["São tantas opções que travo.", "Fico entre o que quero e o que esperam de mim.", "Tenho medo de me arrepender."] },
+  { titulo: "O que você já fez para *decidir*?",
+    opcoes: ["Ainda nada.", "Conversei com pessoas ou pesquisei um pouco.", "Visitei faculdades ou conversei com profissionais da área."] }
+];
+
+const quiz = document.getElementById("quiz");
+const respostas = []; // ficam só na memória desta página; nada é guardado nem enviado
+let atual = 0;
+let contado = false;
+
+// Endereço do Apps Script, que só grava na planilha.
+const ENDERECO = "https://script.google.com/macros/s/AKfycbyxQmfOzWw6pKyDz5XMKlKMSHES3N4mL0M4KowB9skDCkcXGPOwvV-aUxftHVAE7PI/exec";
+
+async function enviar(dados) {
+  try {
+    const resposta = await fetch(ENDERECO, { method: "POST", body: new URLSearchParams(dados) });
+    return (await resposta.json()).ok === true;
+  } catch (erro) {
+    return false;
+  }
+}
+
+function criar(tag, texto, classe) {
+  const el = document.createElement(tag);
+  if (texto) el.textContent = texto;
+  if (classe) el.className = classe;
+  return el;
+}
+
+function mostrar(moverFoco) {
+  quiz.replaceChildren();
+  const pergunta = perguntas[atual];
+  const titulo = criar("h1");
+  titulo.tabIndex = -1;
+  pergunta.titulo.split("*").forEach((parte, i) => titulo.append(i % 2 ? criar("em", parte) : parte));
+  quiz.append(criar("p", `Pergunta ${atual + 1} de ${perguntas.length}`, "passo"), titulo);
+
+  pergunta.opcoes.forEach((texto, i) => {
+    const botao = criar("button", texto, "opcao");
+    botao.type = "button";
+    const letra = "ABC"[i];
+    botao.setAttribute("aria-pressed", respostas[atual] === letra);
+    botao.onclick = () => { respostas[atual] = letra; atual++; atual < perguntas.length ? mostrar(true) : terminar(); };
+    quiz.append(botao);
+  });
+
+  if (atual > 0) quiz.append(botaoVoltar());
+  if (moverFoco) titulo.focus();
+}
+
+function botaoVoltar() {
+  const voltar = criar("button", "Voltar", "voltar");
+  voltar.type = "button";
+  voltar.onclick = () => { atual--; mostrar(true); };
+  return voltar;
+}
+
+const resultados = {
+  A: { titulo: "Ponto de *partida*",
+       texto: "Você ainda não tem opções claras, e tudo bem. O primeiro passo é se conhecer: o que desperta seu interesse e o que importa para você." },
+  B: { titulo: "Entre *caminhos*",
+       texto: "Você já tem pistas. Agora vale comparar as opções com informação real e separar o que é seu do que esperam de você." },
+  C: { titulo: "Hora de *testar*",
+       texto: "Você já tem uma direção. Antes de decidir, confira se ela combina com o dia a dia da profissão e com a vida que você quer." }
+};
+
+// Vale a letra que mais aparecer. Empate: "Entre caminhos" (B).
+function calcular() {
+  const total = { A: 0, B: 0, C: 0 };
+  respostas.forEach(letra => total[letra]++);
+  const maior = Math.max(total.A, total.B, total.C);
+  const vencedoras = Object.keys(total).filter(letra => total[letra] === maior);
+  return vencedoras.length === 1 ? vencedoras[0] : "B";
+}
+
+function terminar() {
+  const resultado = resultados[calcular()];
+  const titulo = criar("h1");
+  titulo.tabIndex = -1;
+  resultado.titulo.split("*").forEach((parte, i) => titulo.append(i % 2 ? criar("em", parte) : parte));
+  quiz.replaceChildren(
+    criar("p", "Seu momento na escolha", "passo"),
+    titulo,
+    criar("p", resultado.texto, "texto"),
+    criar("p", "Este quiz é um convite para pensar. Não é um teste psicológico e não define sua escolha.", "aviso"),
+    document.getElementById("convite").content.cloneNode(true),
+    botaoVoltar()
+  );
+
+  const form = quiz.querySelector("form");
+  form.addEventListener("change", () => {
+    form.querySelector(".menor").hidden = form.elements.idade.value !== "menos de 18";
+  });
+  form.onsubmit = async evento => {
+    evento.preventDefault();
+    const botao = form.querySelector(".enviar");
+    const status = form.querySelector(".status");
+    botao.disabled = true;
+    status.textContent = "Enviando...";
+    const ok = await enviar({
+      tipo: "contato",
+      nome: form.elements.nome.value,
+      contato: form.elements.contato.value,
+      idade: form.elements.idade.value,
+      concordo: form.elements.concordo.checked ? "sim" : "",
+      site: form.elements.site.value
+    });
+    // Só mostra "Contato recebido" se a planilha confirmou.
+    if (ok) { location.href = "obrigado.html"; return; }
+    botao.disabled = false;
+    status.textContent = "Não deu para enviar. Confira o WhatsApp (com DDD) ou e-mail e tente de novo.";
+  };
+
+  // Contagem sem identificação: uma vez por visita, só a data é gravada.
+  if (!contado) {
+    contado = true;
+    enviar({ tipo: "contagem" });
+  }
+  titulo.focus();
+  window.scrollTo(0, 0);
+}
+
+mostrar(false);
+</script>
+</body>
+</html>
